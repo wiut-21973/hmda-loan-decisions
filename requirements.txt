@@ -1,0 +1,10 @@
+# Pin exact versions once the environment is final (pip freeze), plus a lock file or Dockerfile
+pandas
+numpy
+scikit-learn
+scipy
+matplotlib
+seaborn
+jupyter
+streamlit
+joblib
