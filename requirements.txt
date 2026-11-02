@@ -82,7 +82,9 @@ idna==3.20
     #   jsonschema
     #   requests
 ipykernel==7.4.0
-    # via jupyterlab
+    # via
+    #   hmda-loan-decisions
+    #   jupyterlab
 ipython==9.17.1
     # via ipykernel
 ipython-pygments-lexers==1.1.1
@@ -198,6 +200,9 @@ numpy==2.5.4
     #   scipy
     #   seaborn
     #   streamlit
+    #   xgboost
+nvidia-nccl-cu13==2.32.3 ; sys_platform == 'linux'
+    # via xgboost
 packaging==26.3
     # via
     #   altair
@@ -306,6 +311,7 @@ scipy==1.18.1
     # via
     #   hmda-loan-decisions
     #   scikit-learn
+    #   xgboost
 seaborn==0.13.2
     # via hmda-loan-decisions
 send2trash==2.1.0
@@ -383,3 +389,5 @@ websocket-client==1.9.2
     # via jupyter-server
 websockets==17.3
     # via streamlit
+xgboost==3.4.1
+    # via hmda-loan-decisions
