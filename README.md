@@ -9,10 +9,18 @@ Student ID: <21973>
 
 ## Data
 
-* Source: FFIEC HMDA Platform (Modified LAR / Data Browser) - https://ffiec.cfpb.gov/
-* Years: 2023-2024 (<update when final>)
+* Sources (both from the FFIEC HMDA Platform, https://ffiec.cfpb.gov/):
+  1. HMDA applications (Data Browser), nationwide, home purchase loans, originated or denied
+  2. HMDA Transmittal Sheet (lender type and size), joined on `activity_year` + `lei`
+* Years: 2023 and 2024
 * Licence / terms: <fill in from the FFIEC/CFPB data publication page>
-* How the sample was built: <filters, sample size, random seed>
+* Sample: 1.25% simple random sample of every 500,000-row chunk, with a fixed seed per chunk (42, 43, ...),
+  giving 103,126 applications (about 15% denied, the same as the full data)
+
+The raw files are too large for git (about 3 GB). Download links, filters and exact file names are in
+[`docs/data_sources.md`](docs/data_sources.md). Put the files in `data/raw/`, then run the notebook from the top:
+section A rebuilds the files in `data/processed/`. The processed sample files are committed, so sections B onwards
+and the app also work without downloading the raw data.
 
 ## Repository structure
 
@@ -54,7 +62,8 @@ Deployed app: <link>
 
 |Week|Milestone|
 |-|-|
-|1|Repo, problem statement, data loading|
+|1|Repo, environment, data download|
+|2|Section A: chunked loading, random sample, lender join|
 
 
 
