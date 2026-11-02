@@ -1,11 +1,14 @@
 # HMDA Mortgage Application Decisions (MLDA CW1)
 
 Module: 6COSC017C-n Machine Learning and Data Analytics - CW1
-Student ID: <21973>
+Student ID: 21973
 
 ## Business question
 
-<one or two sentences: who is the stakeholder, what decision, what target>
+Can a lender predict, at the time of application, whether a **home purchase mortgage application** will be
+**approved or denied**? The model is designed as a **pre-screening tool** for an underwriting team: applications
+with a high risk of denial are flagged early, so officers can request documents or advise the applicant, while the
+final decision stays with a human. Target: `denied` (1 = application denied, 0 = loan originated).
 
 ## Data
 
@@ -19,44 +22,69 @@ Student ID: <21973>
 
 The raw files are too large for git (about 3 GB). Download links, filters and exact file names are in
 [`docs/data_sources.md`](docs/data_sources.md). Put the files in `data/raw/`, then run the notebook from the top:
-section A rebuilds the files in `data/processed/`. The processed sample files are committed, so sections B onwards
-and the app also work without downloading the raw data.
+section A rebuilds the files in `data/processed/`. The processed files and the trained model are committed, so
+sections B onwards and the app also work without downloading the raw data.
 
 ## Repository structure
 
-* `data/` raw and processed data (raw is not committed)
-* `notebooks/` Jupyter notebook(s)
-* `src/` reusable code (loading, preprocessing, evaluation)
-* `app/` Streamlit multi-page app
-* `models/` saved models
+* `notebooks/01_hmda_ml_pipeline.ipynb` the full analysis: A load, B EDA, C preparation, D training, E evaluation, F conclusions
+* `app/` Streamlit multi-page app (`Home.py` + `pages/`)
+* `models/` final model (`final_model.joblib`) and result tables used by the app
+* `data/raw/` raw downloads (not committed), `data/processed/` sample and prepared data
+* `docs/` data sources, schema, problem statement, notes
 * `report/` report files
-* `docs/` problem statement, decision log, session notes
+* `Dockerfile` container for the app
 
 ## Setup
 
+Option 1, with [uv](https://docs.astral.sh/uv/) (uses the exact versions in `uv.lock`):
+
+```bash
+uv sync
+```
+
+Option 2, with pip (versions pinned in `requirements.txt`, exported from `uv.lock`):
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Python 3.14 is used (see `pyproject.toml`).
 
 ## Run the notebook
 
 ```bash
-jupyter lab notebooks/
+uv run jupyter lab notebooks/
 ```
+
+Run all cells from the top. Section A needs the raw files (about 3 minutes); section D tunes six models with
+grid search (several minutes on a laptop).
 
 ## Run the app
 
 ```bash
-streamlit run app/Home.py
+uv run streamlit run app/Home.py
 ```
 
 Deployed app: <link>
 
+## Run the app with Docker
+
+```bash
+docker build -t hmda-app .
+docker run -p 8501:8501 hmda-app
+```
+
+Then open http://localhost:8501.
+
 ## Reproducibility
 
-<requirements.txt + lock file or Dockerfile - fill in later>
+* `uv.lock` locks every package version (native locking); `requirements.txt` is exported from it.
+* `Dockerfile` builds the app in a container with the same versions (full containerisation).
+* Fixed random seeds everywhere: sampling (42, 43, ... per chunk), train/validation/test split, models (`random_state=42`).
+* All preprocessing that learns from data is fitted on the training set only, inside a scikit-learn Pipeline.
 
 ## Weekly milestones
 
@@ -64,6 +92,5 @@ Deployed app: <link>
 |-|-|
 |1|Repo, environment, data download|
 |2|Section A: chunked loading, random sample, lender join|
-
-
-
+|2|Section B: exploratory data analysis|
+|2|Sections C-E: data preparation, model training and tuning, evaluation; Streamlit app; Dockerfile|
