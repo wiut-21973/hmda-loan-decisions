@@ -2,12 +2,10 @@ import time
 
 import matplotlib.pyplot as plt
 import streamlit as st
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (ConfusionMatrixDisplay, RocCurveDisplay, accuracy_score, confusion_matrix,
                              f1_score, precision_score, recall_score, roc_auc_score)
 from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
@@ -27,8 +25,7 @@ features = bundle["features"]
 
 # ---------------- settings
 st.sidebar.header("Settings")
-algorithm = st.sidebar.selectbox("Algorithm", ["Logistic Regression", "Decision Tree", "Random Forest",
-                                               "XGBoost", "KNN", "Naive Bayes"])
+algorithm = st.sidebar.selectbox("Algorithm", ["Logistic Regression", "KNN", "Decision Tree", "XGBoost"])
 sample_size = st.sidebar.slider("Training sample size", 5_000, 72_000, 30_000, step=5_000)
 
 if algorithm == "Logistic Regression":
@@ -41,13 +38,6 @@ elif algorithm == "Decision Tree":
     balanced = st.sidebar.checkbox("class_weight = balanced", value=True)
     model = DecisionTreeClassifier(max_depth=depth, min_samples_leaf=leaf,
                                    class_weight="balanced" if balanced else None, random_state=42)
-elif algorithm == "Random Forest":
-    trees = st.sidebar.slider("n_estimators", 50, 400, 150, step=50)
-    depth = st.sidebar.slider("max_depth", 2, 40, 20)
-    leaf = st.sidebar.slider("min_samples_leaf", 1, 50, 5)
-    balanced = st.sidebar.checkbox("class_weight = balanced", value=True)
-    model = RandomForestClassifier(n_estimators=trees, max_depth=depth, min_samples_leaf=leaf,
-                                   class_weight="balanced" if balanced else None, n_jobs=-1, random_state=42)
 elif algorithm == "XGBoost":
     trees = st.sidebar.slider("n_estimators", 50, 600, 300, step=50)
     depth = st.sidebar.slider("max_depth", 2, 10, 5)
@@ -55,14 +45,10 @@ elif algorithm == "XGBoost":
     balanced = st.sidebar.checkbox("scale_pos_weight (imbalance)", value=True)
     model = XGBClassifier(n_estimators=trees, max_depth=depth, learning_rate=lr, subsample=0.8,
                           colsample_bytree=0.8, eval_metric="auc", random_state=42, n_jobs=-1)
-elif algorithm == "KNN":
+else:
     k = st.sidebar.slider("n_neighbors (k)", 1, 151, 51, step=2)
     weights = st.sidebar.radio("weights", ["uniform", "distance"])
     model = KNeighborsClassifier(n_neighbors=k, weights=weights)
-    balanced = False
-else:
-    smoothing = st.sidebar.select_slider("var_smoothing", [1e-9, 1e-6, 1e-3, 1e-1], value=1e-9)
-    model = GaussianNB(var_smoothing=smoothing)
     balanced = False
 
 threshold = st.sidebar.slider("Decision threshold", 0.05, 0.95, 0.5, step=0.01)

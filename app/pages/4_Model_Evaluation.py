@@ -13,7 +13,7 @@ tuning, validation, test, predictions = load_results()
 bundle = load_bundle()
 models = [m for m in test.index if m in predictions.columns]
 
-st.markdown(f"Six algorithms were tuned with 5-fold stratified cross-validation (ROC-AUC) on the training set, "
+st.markdown(f"Four algorithms were tuned with 5-fold stratified cross-validation (ROC-AUC) on the training set, "
             f"compared on the validation set, and evaluated **once** on the test set "
             f"({len(predictions):,} applications). Final model: **{bundle['model_name']}**.")
 

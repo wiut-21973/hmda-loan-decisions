@@ -59,7 +59,7 @@ Python 3.14 is used (see `pyproject.toml`).
 uv run jupyter lab notebooks/
 ```
 
-Run all cells from the top. Section A needs the raw files (about 3 minutes); section D tunes six models with
+Run all cells from the top. Section A needs the raw files (about 3 minutes); section D tunes four models with
 grid search (several minutes on a laptop).
 
 ## Run the app
