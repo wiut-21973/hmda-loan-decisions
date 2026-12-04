@@ -15,7 +15,7 @@ bundle = load_bundle()
 st.markdown("""
 | Step | What was done | Why |
 |---|---|---|
-| Duplicates | 7 fully duplicated rows removed | Lecture 3: repeated records |
+| Duplicates | 7 fully duplicated rows removed | The same application should not be counted twice |
 | Special codes | "Exempt", 1111, 8888 → missing (NaN) | Otherwise a model treats them as real values |
 | Error data | income ≤ 0, LTV > 150%, census values = 0, negative ages → NaN | Impossible values; the rest of the row is kept |
 | Leakage | interest rate, rate spread, loan costs, purchaser type, HOEPA, preapproval, initially payable, denial reasons removed | Only known **after** the decision; would give a fake ~100% accuracy |

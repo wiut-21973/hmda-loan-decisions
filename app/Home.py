@@ -35,7 +35,7 @@ st.markdown("""
 | **1 Data Exploration** | Filters, class balance, distributions, denial rates by category, correlation matrix, missing values |
 | **2 Preprocessing** | Every data preparation step and why; interactive comparison of transformations, scalers and outlier capping |
 | **3 Model Training** | Train one of the four algorithms with your own hyperparameters and see the validation results |
-| **4 Model Evaluation** | Dashboard: comparison of all tuned models on the test set, ROC curves, threshold slider, fairness check |
+| **4 Model Evaluation** | Dashboard: comparison of all tuned models on the test set, ROC and PR curves, threshold slider, fairness check |
 | **5 Predict an Application** | Enter a new application and get the final model's prediction |
 
 Use the sidebar on the left to move between pages.
