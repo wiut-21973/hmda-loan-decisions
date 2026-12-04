@@ -84,7 +84,11 @@ Run all cells from the top. Section A needs the raw files (about 3 minutes); the
 uv run streamlit run app/Home.py
 ```
 
-Deployed app: <link>
+Deployed app: https://hmda-loan-decisions-21973.streamlit.app/
+
+The app runs on the free Streamlit Community Cloud, which puts an app to sleep after a few days without
+visitors. If the page says "This app has gone to sleep due to inactivity", click **Yes, get this app back up!**
+and wait about a minute while it starts again. The app then works as usual.
 
 ## Run the app with Docker
 
