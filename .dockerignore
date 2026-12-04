@@ -2,7 +2,5 @@
 .git/
 data/raw/
 notebooks/
-report/
-docs/
 **/__pycache__/
 **/.ipynb_checkpoints/

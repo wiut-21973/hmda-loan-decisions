@@ -5,6 +5,9 @@ __pycache__/
 venv/
 .env
 .DS_Store
-# large raw data: keep out of git, document the download in README
+# large raw data: keep out of git, download links are in the README
 data/raw/*
 !data/raw/.gitkeep
+# sample files created by notebook section A (not needed by the app)
+data/processed/hmda_sample_2023_2024.parquet
+data/processed/hmda_sample_joined.parquet
