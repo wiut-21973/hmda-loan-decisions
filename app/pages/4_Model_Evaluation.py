@@ -2,7 +2,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
-from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix, roc_auc_score, roc_curve
+from sklearn.metrics import (ConfusionMatrixDisplay, average_precision_score, confusion_matrix,
+                             precision_recall_curve, roc_auc_score, roc_curve)
 
 from utils import load_bundle, load_results
 
@@ -26,15 +27,16 @@ c[2].metric("Precision", f"{final['precision']:.3f}")
 c[3].metric("F1", f"{final['F1']:.3f}")
 c[4].metric("Specificity (TNR)", f"{final['specificity (TNR)']:.3f}")
 
-tab1, tab2, tab3, tab4 = st.tabs(["Model comparison", "ROC curves", "Threshold explorer", "Fairness check"])
+tab1, tab2, tab3, tab4 = st.tabs(["Model comparison", "ROC and PR curves", "Threshold explorer", "Fairness check"])
 
 # ---------------- comparison
 with tab1:
     st.subheader("Test set results (threshold chosen on the validation set)")
     st.dataframe(test.style.format(precision=3).highlight_max(axis=0, color="#c8e6c9",
                                                               subset=test.columns.drop("threshold")))
-    metric = st.selectbox("Metric to compare", ["ROC-AUC", "F1", "recall (TPR)", "precision",
-                                                "specificity (TNR)", "accuracy"])
+    metric_options = ["ROC-AUC", "PR-AUC", "F1", "G-mean", "recall (TPR)", "precision", "specificity (TNR)",
+                      "accuracy"]
+    metric = st.selectbox("Metric to compare", [m for m in metric_options if m in test.columns])
     st.bar_chart(test[metric].sort_values(), horizontal=True)
     with st.expander("Hyperparameter tuning results (cross-validation on the training set)"):
         st.dataframe(tuning)
@@ -44,15 +46,26 @@ with tab1:
 # ---------------- ROC
 with tab2:
     chosen = st.multiselect("Models", models, default=models)
-    fig, ax = plt.subplots(figsize=(7, 6))
+    y_all = predictions["denied"]
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
     for name in chosen:
-        fpr, tpr, _ = roc_curve(predictions["denied"], predictions[name])
-        ax.plot(fpr, tpr, label=f"{name} (AUC {roc_auc_score(predictions['denied'], predictions[name]):.3f})")
-    ax.plot([0, 1], [0, 1], "--", color="grey", label="Random")
-    ax.set_xlabel("False positive rate")
-    ax.set_ylabel("True positive rate (recall)")
-    ax.legend(loc="lower right")
+        fpr, tpr, _ = roc_curve(y_all, predictions[name])
+        axes[0].plot(fpr, tpr, label=f"{name} (AUC {roc_auc_score(y_all, predictions[name]):.3f})")
+        prec, rec, _ = precision_recall_curve(y_all, predictions[name])
+        axes[1].plot(rec, prec, label=f"{name} (PR-AUC {average_precision_score(y_all, predictions[name]):.3f})")
+    axes[0].plot([0, 1], [0, 1], "--", color="grey", label="Random")
+    axes[0].set_xlabel("False positive rate")
+    axes[0].set_ylabel("True positive rate (recall)")
+    axes[0].set_title("ROC curves")
+    axes[0].legend(loc="lower right")
+    axes[1].axhline(y_all.mean(), linestyle="--", color="grey", label=f"No skill ({y_all.mean():.3f})")
+    axes[1].set_xlabel("Recall (share of denied applications found)")
+    axes[1].set_ylabel("Precision (share of flags that are correct)")
+    axes[1].set_title("Precision-recall curves")
+    axes[1].legend(loc="upper right")
     st.pyplot(fig)
+    st.caption("The precision-recall curve focuses on the minority class (denied), which is the class this tool "
+               "is built to find; a model with no skill would score the share of denied applications (~0.15).")
 
 # ---------------- threshold
 with tab3:
